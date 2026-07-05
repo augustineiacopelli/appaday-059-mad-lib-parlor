@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Mad Lib Parlor — AppADay 059</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#6a1f24;
+    --maroon-dark:#4a1519;
+    --paper:#efe4cd;
+    --paper-dark:#e2d3b3;
+    --ink:#221d17;
+    --gold:#c8992a;
+    --gold-bright:#e0b24a;
+    --green:#3f6b4a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100dvh;
+    background:var(--maroon);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.04), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255,255,255,0.04), transparent 40%);
+    font-family:'Fredoka', sans-serif;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .header{
+    width:100%;
+    max-width:640px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    color:var(--paper);
+    font-size:0.85rem;
+    letter-spacing:0.03em;
+  }
+  .header a{
+    color:var(--gold-bright);
+    text-decoration:none;
+    font-weight:600;
+    border-bottom:1px solid rgba(224,178,74,0.5);
+  }
+  .header .badge{
+    font-family:'Special Elite', monospace;
+    background:var(--maroon-dark);
+    border:1px solid var(--gold);
+    color:var(--gold-bright);
+    padding:3px 9px;
+    border-radius:3px;
+  }
+  .stage{
+    width:100%;
+    max-width:640px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:6px 16px 40px;
+  }
+  .marquee{
+    text-align:center;
+    margin:6px 0 18px;
+  }
+  .marquee h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    font-size:2.1rem;
+    margin:0;
+    color:var(--paper);
+    text-shadow:2px 2px 0 var(--maroon-dark);
+    letter-spacing:0.02em;
+  }
+  .marquee p{
+    margin:6px 0 0;
+    color:var(--gold-bright);
+    font-family:'Special Elite', monospace;
+    font-size:0.85rem;
+  }
+  .paper{
+    width:100%;
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(transparent, transparent 27px, rgba(34,29,23,0.06) 28px);
+    border-radius:6px;
+    box-shadow:0 14px 30px rgba(0,0,0,0.35), 0 0 0 6px var(--paper-dark);
+    padding:24px 22px 26px;
+    position:relative;
+  }
+  .paper::before{
+    content:"";
+    position:absolute;
+    top:-10px; left:24px;
+    width:34px; height:20px;
+    background:var(--gold);
+    border-radius:2px;
+    box-shadow: 60px 0 0 var(--gold), 120px 0 0 var(--gold);
+    opacity:0.85;
+  }
+  .deck-label{
+    font-family:'Special Elite', monospace;
+    font-size:0.78rem;
+    color:var(--maroon);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:4px;
+  }
+  .deck-title{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    font-size:1.5rem;
+    color:var(--maroon-dark);
+    margin:0 0 14px;
+  }
+  .field{
+    margin-bottom:14px;
+  }
+  .field label{
+    display:block;
+    font-family:'Special Elite', monospace;
+    font-size:0.82rem;
+    color:var(--ink);
+    margin-bottom:5px;
+  }
+  .field label .tag{
+    color:var(--maroon);
+    font-weight:bold;
+  }
+  .field input{
+    width:100%;
+    font-family:'Special Elite', monospace;
+    font-size:1rem;
+    padding:10px 12px;
+    border:none;
+    border-bottom:2px dashed var(--maroon);
+    background:transparent;
+    color:var(--ink);
+    outline:none;
+  }
+  .field input:focus{
+    border-bottom-color:var(--gold);
+    background:rgba(200,153,42,0.08);
+  }
+  .btnrow{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  button{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    border:none;
+    border-radius:999px;
+    padding:12px 20px;
+    cursor:pointer;
+    transition:transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  button:active{ transform:scale(0.96); }
+  .btn-primary{
+    background:var(--maroon);
+    color:var(--paper);
+    box-shadow:0 4px 0 var(--maroon-dark);
+  }
+  .btn-primary:disabled{
+    background:#9c8a76;
+    box-shadow:0 4px 0 #7d6f5e;
+    cursor:not-allowed;
+  }
+  .btn-secondary{
+    background:transparent;
+    color:var(--maroon);
+    border:2px solid var(--maroon);
+    padding:10px 18px;
+  }
+  .btn-gold{
+    background:var(--gold);
+    color:var(--maroon-dark);
+    box-shadow:0 4px 0 #96731d;
+  }
+  .story-text{
+    font-family:'Special Elite', monospace;
+    font-size:1.08rem;
+    line-height:1.85;
+    color:var(--ink);
+    white-space:pre-wrap;
+  }
+  .story-text .blank{
+    color:var(--maroon);
+    font-weight:bold;
+    border-bottom:2px solid var(--gold);
+  }
+  .cursor{
+    display:inline-block;
+    width:8px;
+    background:var(--maroon);
+    animation:blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .picker{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .pill{
+    font-family:'Special Elite', monospace;
+    font-size:0.8rem;
+    padding:7px 13px;
+    border-radius:999px;
+    border:2px solid var(--maroon);
+    background:transparent;
+    color:var(--maroon);
+    cursor:pointer;
+  }
+  .pill.active{
+    background:var(--maroon);
+    color:var(--paper);
+  }
+  .toast{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Special Elite', monospace;
+    font-size:0.85rem;
+    padding:10px 18px;
+    border-radius:8px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.2s ease;
+    z-index:10;
+  }
+  .toast.show{ opacity:1; }
+  .hidden{ display:none !important; }
+  @media (max-width:400px){
+    .marquee h1{ font-size:1.7rem; }
+    .paper{ padding:20px 16px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="badge">#059 · Mad Lib Parlor</span>
+  <a href="https://augustineiacopelli.github.io/appaday/">← AppADay</a>
+</div>
+
+<div class="stage">
+  <div class="marquee">
+    <h1>Mad Lib Parlor</h1>
+    <p>fill the blanks · spin the tale</p>
+  </div>
+
+  <div class="paper" id="pickScreen">
+    <div class="deck-label">Step 1 of 2</div>
+    <div class="deck-title">Choose a story</div>
+    <div class="picker" id="templatePicker"></div>
+    <div class="btnrow">
+      <button class="btn-primary" id="startBtn">Start Filling In →</button>
+    </div>
+  </div>
+
+  <div class="paper hidden" id="formScreen">
+    <div class="deck-label" id="formDeckLabel">Step 2 of 2</div>
+    <div class="deck-title" id="formTitle"></div>
+    <div id="fieldsWrap"></div>
+    <div class="btnrow">
+      <button class="btn-secondary" id="backBtn">← Back</button>
+      <button class="btn-gold" id="revealBtn" disabled>Reveal the Tale ✒️</button>
+    </div>
+  </div>
+
+  <div class="paper hidden" id="storyScreen">
+    <div class="deck-label">Your masterpiece</div>
+    <div class="deck-title" id="storyTitle"></div>
+    <div class="story-text" id="storyText"></div>
+    <div class="btnrow">
+      <button class="btn-gold" id="copyBtn">Copy Story</button>
+      <button class="btn-secondary" id="againBtn">New Story</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TEMPLATES = [
+    {
+      id:"parish",
+      title:"The Parish Potluck Catastrophe",
+      slots:[
+        {id:"name1", label:"Name of a person", tag:"NAME"},
+        {id:"adj1", label:"Adjective", tag:"ADJ"},
+        {id:"food1", label:"A food, plural", tag:"NOUN"},
+        {id:"verb1", label:"Verb ending in -ing", tag:"VERB-ING"},
+        {id:"number1", label:"A number", tag:"NUM"},
+        {id:"noun1", label:"A household object", tag:"NOUN"},
+        {id:"adj2", label:"Adjective", tag:"ADJ"},
+        {id:"animal1", label:"An animal", tag:"NOUN"}
+      ],
+      build:function(v){
+        return "The parish potluck was supposed to be a " + v.adj1 + " affair, but " + v.name1 +
+          " showed up carrying " + v.number1 + " trays of " + v.food1 +
+          " balanced on one arm. Father was in the back hall " + v.verb1 +
+          " when someone knocked over the " + v.noun1 + ", sending it clattering across the floor. " +
+          "Everyone froze except " + v.name1 + ", who calmly announced it was a sign from a " + v.adj2 +
+          " " + v.animal1 + " that dessert should be served early. Nobody argued.";
+      }
+    },
+    {
+      id:"brewday",
+      title:"Brew Day Gone Sideways",
+      slots:[
+        {id:"name2", label:"Name of a person", tag:"NAME"},
+        {id:"number2", label:"A number", tag:"NUM"},
+        {id:"noun2", label:"A liquid", tag:"NOUN"},
+        {id:"adj3", label:"Adjective", tag:"ADJ"},
+        {id:"verb2", label:"Verb ending in -ing", tag:"VERB-ING"},
+        {id:"place1", label:"A room in a house", tag:"PLACE"},
+        {id:"animal2", label:"An animal", tag:"NOUN"},
+        {id:"exclaim1", label:"An exclamation", tag:"EXCLAIM"}
+      ],
+      build:function(v){
+        return v.exclaim1 + "! " + v.name2 + " had exactly " + v.number2 +
+          " minutes left on the boil when the " + v.noun2 + " started " + v.verb2 +
+          " over the side of the kettle. The whole " + v.place1 + " filled with a " + v.adj3 +
+          " haze, and the neighbor's " + v.animal2 + " pressed its face against the window to watch. " +
+          "It was, by every measure, the best batch " + v.name2 + " had ever ruined.";
+      }
+    },
+    {
+      id:"campus",
+      title:"The Committee Meeting That Would Not End",
+      slots:[
+        {id:"name3", label:"Name of a person", tag:"NAME"},
+        {id:"noun3", label:"An office supply", tag:"NOUN"},
+        {id:"number3", label:"A number", tag:"NUM"},
+        {id:"adj4", label:"Adjective", tag:"ADJ"},
+        {id:"verb3", label:"Verb ending in -ing", tag:"VERB-ING"},
+        {id:"food2", label:"A snack food", tag:"NOUN"},
+        {id:"place2", label:"A place on a college campus", tag:"PLACE"},
+        {id:"exclaim2", label:"An exclamation", tag:"EXCLAIM"}
+      ],
+      build:function(v){
+        return "The strategic planning meeting had run " + v.number3 + " minutes over when " + v.name3 +
+          " stood up, gripped a " + v.noun3 + " like a gavel, and declared the agenda officially " + v.adj4 +
+          ". Somewhere near the " + v.place2 + ", a colleague kept quietly " + v.verb3 +
+          " under the table, hoping no one would notice the bag of " + v.food2 +
+          ". " + v.exclaim2 + ", someone finally moved to adjourn, and the room broke into applause.";
+      }
+    },
+    {
+      id:"pilgrimage",
+      title:"A Pilgrimage With One Wrong Turn",
+      slots:[
+        {id:"name4", label:"Name of a person", tag:"NAME"},
+        {id:"place3", label:"A city", tag:"PLACE"},
+        {id:"number4", label:"A number", tag:"NUM"},
+        {id:"noun4", label:"An item you'd pack in a bag", tag:"NOUN"},
+        {id:"adj5", label:"Adjective", tag:"ADJ"},
+        {id:"verb4", label:"Verb ending in -ing", tag:"VERB-ING"},
+        {id:"animal3", label:"An animal", tag:"NOUN"},
+        {id:"exclaim3", label:"An exclamation", tag:"EXCLAIM"}
+      ],
+      build:function(v){
+        return v.name4 + " had planned the pilgrimage to " + v.place3 + " down to the minute, packing exactly " +
+          v.number4 + " of the same " + v.noun4 + " just in case. " +
+          "The road turned out to be far more " + v.adj5 + " than the map suggested, and by noon the whole group was " +
+          v.verb4 + " past a startled " + v.animal3 + " to keep up. " +
+          v.exclaim3 + ", they arrived exactly on time anyway, and swore the wrong turn was the best part.";
+      }
+    }
+  ];
+
+  var state = { templateId: TEMPLATES[0].id, values: {} };
+
+  var pickScreen = document.getElementById('pickScreen');
+  var formScreen = document.getElementById('formScreen');
+  var storyScreen = document.getElementById('storyScreen');
+  var templatePicker = document.getElementById('templatePicker');
+  var fieldsWrap = document.getElementById('fieldsWrap');
+  var formTitle = document.getElementById('formTitle');
+  var storyTitle = document.getElementById('storyTitle');
+  var storyText = document.getElementById('storyText');
+  var revealBtn = document.getElementById('revealBtn');
+  var toast = document.getElementById('toast');
+
+  function getTemplate(id){
+    for (var i=0;i<TEMPLATES.length;i++){ if (TEMPLATES[i].id === id) return TEMPLATES[i]; }
+    return TEMPLATES[0];
+  }
+
+  function renderPicker(){
+    templatePicker.innerHTML = "";
+    TEMPLATES.forEach(function(t){
+      var p = document.createElement('button');
+      p.className = 'pill' + (t.id === state.templateId ? ' active' : '');
+      p.textContent = t.title;
+      p.addEventListener('click', function(){
+        state.templateId = t.id;
+        renderPicker();
+      });
+      templatePicker.appendChild(p);
+    });
+  }
+
+  function renderForm(){
+    var t = getTemplate(state.templateId);
+    formTitle.textContent = t.title;
+    fieldsWrap.innerHTML = "";
+    state.values = {};
+    t.slots.forEach(function(slot){
+      var wrap = document.createElement('div');
+      wrap.className = 'field';
+      var label = document.createElement('label');
+      label.innerHTML = '<span class="tag">' + slot.tag + '</span> — ' + slot.label;
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.setAttribute('data-id', slot.id);
+      input.addEventListener('input', function(){
+        state.values[slot.id] = input.value;
+        checkComplete(t);
+      });
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      fieldsWrap.appendChild(wrap);
+    });
+    checkComplete(t);
+  }
+
+  function checkComplete(t){
+    var allFilled = t.slots.every(function(slot){
+      var v = state.values[slot.id];
+      return v && v.trim().length > 0;
+    });
+    revealBtn.disabled = !allFilled;
+  }
+
+  function typeStory(fullText){
+    storyText.textContent = "";
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.textContent = ' ';
+    var i = 0;
+    var speed = fullText.length > 260 ? 8 : 14;
+    function step(){
+      try {
+        if (i <= fullText.length){
+          storyText.textContent = fullText.slice(0, i);
+          storyText.appendChild(cursor);
+          i += 3;
+          setTimeout(step, speed);
+        } else {
+          storyText.textContent = fullText;
+        }
+      } catch(e){
+        storyText.textContent = fullText;
+      }
+    }
+    step();
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function(){ toast.classList.remove('show'); }, 1600);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', function(){
+    renderForm();
+    pickScreen.classList.add('hidden');
+    formScreen.classList.remove('hidden');
+    window.scrollTo(0,0);
+  });
+
+  document.getElementById('backBtn').addEventListener('click', function(){
+    formScreen.classList.add('hidden');
+    pickScreen.classList.remove('hidden');
+  });
+
+  revealBtn.addEventListener('click', function(){
+    var t = getTemplate(state.templateId);
+    var text = t.build(state.values);
+    storyTitle.textContent = t.title;
+    formScreen.classList.add('hidden');
+    storyScreen.classList.remove('hidden');
+    window.scrollTo(0,0);
+    typeStory(text);
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var text = storyText.textContent.replace(/\s+$/,'');
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast('Copied to clipboard');
+      }).catch(function(){
+        showToast('Could not copy — select and copy manually');
+      });
+    } else {
+      showToast('Copy not supported on this browser');
+    }
+  });
+
+  document.getElementById('againBtn').addEventListener('click', function(){
+    storyScreen.classList.add('hidden');
+    pickScreen.classList.remove('hidden');
+    renderPicker();
+  });
+
+  renderPicker();
+})();
+</script>
+
+</body>
+</html>
